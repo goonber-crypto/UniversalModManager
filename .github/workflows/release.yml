@@ -1,0 +1,47 @@
+# Pushing a tag v<APP_VERSION> builds the app on Windows and publishes it as a GitHub release: the zip and
+# SHA256SUMS.txt, which every copy of the app downloads as its update (updater.py).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write  # to publish the release
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install the libraries
+        run: python -m pip install -r requirements.txt
+
+      - name: The tag is v + APP_VERSION
+        run: |
+          $version = python -c "import mod_sources; print(mod_sources.APP_VERSION)"
+          if ($env:TAG -ne "v$version") { throw "Tag $env:TAG does not match APP_VERSION $version in mod_sources.py" }
+
+      - name: Self-checks
+        run: |
+          foreach ($test in Get-ChildItem test_*.py) {
+            python $test.Name
+            if ($LASTEXITCODE) { throw "$($test.Name) failed" }
+          }
+
+      - name: Build
+        run: python build.py
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-ChildItem dist\WorkshopGrabber-*.zip
+          gh release create $env:TAG $zip.FullName dist\SHA256SUMS.txt --title "Workshop Grabber $($env:TAG.TrimStart('v'))" --generate-notes

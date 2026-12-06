@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- The app's start page. WebView2 serves it from the app's folder (workshop_grabber.py's HOME), so it opens with no
+     network. inject.js fills in the games and the mods installed lately, and opens the Library from here. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<title>Workshop Grabber</title>
+<style>
+  :root{--bg:#0e1319;--surface:#161e28;--surface-2:#1e2834;--hover:#2b3747;--line:#ffffff12;--line-2:#ffffff21;
+        --text:#e1e8f0;--muted:#8e9cad;--accent:#66c0f4;--accent-2:#3b8fd8;--focus:#9fd3ff;
+        --font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 var(--font)}
+  main{max-width:960px;padding:36px 32px 120px}
+  h1{margin:0 0 4px;font-size:26px}
+  h2{margin:28px 0 10px;font-size:15px;color:var(--muted)}
+  p{margin:0 0 12px}
+  .lead{color:var(--muted)}
+  .sites,.cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .sites a,.card{padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+  .sites a{color:var(--text);font-weight:600;text-decoration:none}
+  .sites a:hover{background:var(--hover);border-color:var(--line-2)}
+  .card{overflow:hidden}
+  .card img{display:block;width:calc(100% + 28px);max-width:none;margin:-12px -14px 10px;aspect-ratio:460/215;
+            object-fit:cover;background:var(--surface-2)}
+  .card small{display:block;color:var(--muted)}
+  .card small button{padding:0;color:#f1c46c;background:none;border:0;text-decoration:underline}
+  .card code{display:block;margin:4px 0 10px;font:12px var(--mono);color:var(--muted);word-break:break-all}
+  .btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  button{padding:5px 10px;font:inherit;font-weight:500;color:var(--text);background:var(--surface-2);
+         border:1px solid var(--line);border-radius:8px;cursor:pointer}
+  button:hover{background:var(--hover);border-color:var(--line-2)}
+  button.pri{color:#fff;background:var(--accent-2);border-color:transparent}
+  a{color:var(--accent)}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .recent{margin:0;padding:0;list-style:none}
+  .recent li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .recent span{color:var(--muted)}
+  .recent time{margin-left:auto;color:var(--muted);white-space:nowrap}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Workshop Grabber</h1>
+  <p class="lead">Open a mod site and install mods with one click, with the mods they require. The Library lists
+    each game's mods, also with no network.</p>
+  <p><button class="pri" data-home="lib">Library</button></p>
+
+  <h2>Mod sites</h2>
+  <nav class="sites" aria-label="Mod sites">
+    <a href="https://steamcommunity.com/workshop/">Steam Workshop</a>
+    <a href="https://www.nexusmods.com/">Nexus Mods</a>
+    <a href="https://thunderstore.io/">Thunderstore</a>
+    <a href="https://modrinth.com/mods">Modrinth</a>
+    <a href="https://www.curseforge.com/">CurseForge</a>
+    <a href="https://mod.io/">mod.io</a>
+    <a href="https://gamebanana.com/">GameBanana</a>
+  </nav>
+
+  <section id="wsg-games" hidden>
+    <h2>Your games</h2>
+    <div class="cards"></div>
+  </section>
+
+  <section id="wsg-found" hidden>
+    <h2>Found on this PC</h2>
+    <p class="lead">Games with no mods folder in the app yet. The first install of a mod asks for it too.</p>
+    <div class="cards"></div>
+  </section>
+
+  <section id="wsg-recent" hidden>
+    <h2>Installed lately</h2>
+    <ul class="recent"></ul>
+  </section>
+</main>
+</body>
+</html>

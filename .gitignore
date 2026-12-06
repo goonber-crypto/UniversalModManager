@@ -1,0 +1,28 @@
+# Running from the source keeps the user's data next to the scripts: never commit it.
+# API keys, Steam account name, game folders:
+settings.json
+# What the app installed, its backups, turned-off and staged mods, the Library's data:
+installed.json
+library.json
+todo.json
+staging.json
+backups/
+downloads/
+off/
+staging/
+modpacks/
+kept/
+incoming/
+profiles/
+# Third-party tools downloaded on first use, and the window's browser profile (site sign-ins, cookies):
+steamcmd/
+depotdownloader/
+webdata/
+*.log
+# The app's own update, waiting to go in (built app only):
+update/
+# The build (python build.py) and Python's caches:
+build/
+dist/
+__pycache__/
+*.pyc

@@ -1,0 +1,40 @@
+THIRD-PARTY SOFTWARE
+====================
+
+Workshop Grabber is MIT licensed (see LICENSE.txt). The software below keeps
+its own license. The zip holds their license texts in the licenses folder.
+
+
+SHIPPED IN THE ZIP
+------------------
+Python                     PSF-2.0         python.org
+OpenSSL (in Python)        Apache-2.0      openssl.org
+VC++ runtime (in Python)   Microsoft       Visual C++ redistributable terms
+pywebview                  BSD-3-Clause    github.com/r0x0r/pywebview
+WebView2 SDK (pywebview)   Microsoft       nuget.org/packages/Microsoft.Web.WebView2
+pythonnet                  MIT             github.com/pythonnet/pythonnet
+clr_loader                 MIT             github.com/pythonnet/clr-loader
+cffi                       MIT             github.com/python-cffi/cffi
+pycparser                  BSD-3-Clause    github.com/eliben/pycparser
+bottle                     MIT             bottlepy.org
+proxy_tools                MIT             pypi.org/project/proxy_tools
+typing_extensions          PSF-2.0         github.com/python/typing_extensions
+certifi                    MPL-2.0         github.com/certifi/python-certifi
+PyInstaller bootloader     GPL-2.0 (*)     pyinstaller.org
+
+(*) With PyInstaller's bootloader exception: apps built with it may use any
+    license.
+
+
+DOWNLOADED ON FIRST USE (NOT IN THE ZIP)
+---------------------------------------
+SteamCMD                   Valve's Steam Subscriber Agreement
+                           from Valve's own download
+DepotDownloader 3.4.0      GPL-2.0
+                           source: github.com/SteamRE/DepotDownloader
+                           its LICENSE is saved in depotdownloader\
+
+
+USED FROM WINDOWS (NOT SHIPPED)
+-------------------------------
+Edge WebView2 Runtime, .NET Framework, tar.exe

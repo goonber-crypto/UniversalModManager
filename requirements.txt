@@ -1,0 +1,13 @@
+# To run from the source: pywebview and certifi. To build the exe (python build.py): pyinstaller too.
+# Pinned to the versions the app was built and tested with; build.py checks THIRD-PARTY.md names each shipped one.
+pywebview==6.2.1
+pythonnet==3.1.0
+clr_loader==0.3.1
+cffi==2.0.0
+pycparser==3.0
+bottle==0.13.4
+proxy_tools==0.1.0
+typing_extensions==4.15.0
+certifi==2026.4.22
+pyinstaller==6.20.0
+pyinstaller-hooks-contrib==2026.5
