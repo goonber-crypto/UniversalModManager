@@ -1,8 +1,8 @@
 THIRD-PARTY SOFTWARE
 ====================
 
-Workshop Grabber is MIT licensed (see LICENSE.txt). The software below keeps
-its own license. The zip holds their license texts in the licenses folder.
+Universal Mod Manager is MIT licensed (see LICENSE.txt). The software below
+keeps its own license. The zip holds their license texts in licenses\.
 
 
 SHIPPED IN THE ZIP

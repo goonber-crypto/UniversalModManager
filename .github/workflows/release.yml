@@ -43,5 +43,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $zip = Get-ChildItem dist\WorkshopGrabber-*.zip
-          gh release create $env:TAG $zip.FullName dist\SHA256SUMS.txt --title "Workshop Grabber $($env:TAG.TrimStart('v'))" --generate-notes
+          $zip = Get-ChildItem dist\UniversalModManager-*.zip
+          gh release create $env:TAG $zip.FullName dist\SHA256SUMS.txt --title "Universal Mod Manager $($env:TAG.TrimStart('v'))" --generate-notes

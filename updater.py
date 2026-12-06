@@ -4,7 +4,7 @@ At start the app asks GitHub for the latest release. A newer one is downloaded, 
 SHA256SUMS.txt and unpacked into update\\ beside the exe. When the app closes, it starts the new exe with
 --finish-update: that one waits for the old app to exit, puts its own files (the exe, _internal\\, licenses\\, the
 .txt files) in place of the old ones and exits. The next start is the new version. The data files beside the exe
-(settings, Library, sign-ins, SteamCMD) are never touched. Running from the source (python workshop_grabber.py)
+(settings, Library, sign-ins, SteamCMD) are never touched. Running from the source (python mod_manager.py)
 never updates."""
 import ctypes
 import hashlib
@@ -21,8 +21,8 @@ import zipfile
 import mod_installer
 import mod_sources
 
-REPO = 'goonber-crypto/WorkshopGrabber'  # the GitHub repository whose releases are the app's updates
-NAME = 'WorkshopGrabber'  # build.py's NAME: the exe, the zip's top folder and the start of the zip's name
+REPO = 'goonber-crypto/UniversalModManager'  # the GitHub repository whose releases are the app's updates
+NAME = 'UniversalModManager'  # build.py's NAME: the exe, the zip's top folder and the start of the zip's name
 UPDATE = mod_installer.DATA_DIR / 'update'  # in the built app: beside the exe
 NEW = UPDATE / NAME  # the new version, unpacked from its zip
 READY = UPDATE / 'ready'  # the new version's number, written once NEW is complete
@@ -54,7 +54,7 @@ def staged():
 
 
 def notice(number):
-    mod_sources.STATUS['notice'] = f'Workshop Grabber {number} is downloaded: it goes in when you close the app.'
+    mod_sources.STATUS['notice'] = f'Universal Mod Manager {number} is downloaded: it goes in when you close the app.'
 
 
 def check():
@@ -88,7 +88,7 @@ def check():
             logging.warning('update %s refused: the zip is not the one SHA256SUMS.txt names', number)
             return None
         with zipfile.ZipFile(archive) as z:
-            z.extractall(UPDATE)  # its one folder, WorkshopGrabber\, becomes NEW
+            z.extractall(UPDATE)  # its one folder, UniversalModManager\, becomes NEW
         archive.unlink()
         if not (NEW / f'{NAME}.exe').is_file():
             logging.warning('update %s skipped: its zip has no %s\\%s.exe', number, NAME, NAME)
@@ -110,17 +110,17 @@ def apply():
 
 
 def finish(pid):
-    """Run by the new exe (update\\WorkshopGrabber\\WorkshopGrabber.exe), which the old app started as it closed
+    """Run by the new exe (update\\UniversalModManager\\UniversalModManager.exe), which the old app started as it closed
     (apply): once process pid has exited, swap the app's files for this version's."""
     here = mod_installer.DATA_DIR
     app = here.parent.parent
-    logging.basicConfig(filename=app / 'workshop_grabber.log', encoding='utf-8', level=logging.INFO,
+    logging.basicConfig(filename=app / 'mod_manager.log', encoding='utf-8', level=logging.INFO,
                         format='%(asctime)s %(levelname)s %(name)s: %(message)s')
     if here != app / 'update' / NAME or not (app / f'{NAME}.exe').is_file():
         logging.error('--finish-update needs to run from update\\%s\\ in the app folder, not %s', NAME, here)
         return
     kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
-    kernel32.CreateMutexW(None, False, 'WorkshopGrabber')  # held until exit: a start of the app now waits for the swap
+    kernel32.CreateMutexW(None, False, 'UniversalModManager')  # held until exit: a start of the app now waits for the swap
     kernel32.OpenProcess.restype = ctypes.c_void_p
     kernel32.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint32)
     kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)

@@ -1,4 +1,4 @@
-"""Workshop Grabber: browse the Steam Workshop in a window. Its Subscribe buttons download the item
+"""Universal Mod Manager: browse the Steam Workshop in a window. Its Subscribe buttons download the item
 plus everything it requires (recursively) into a per-game mods folder, one folder per Workshop ID, side by
 side: DepotDownloader downloads several items at once, and SteamCMD the items that need a Steam account.
 Required items come from Steam's Web API (with the user's own API key, if set) or from the items' pages.
@@ -10,7 +10,7 @@ by the game's install rules (mod_sources.py finds the files, mod_installer.py pu
 The Library, over any page, lists each game's mods: Remove, Turn off and on, update checks and updates, the
 steps left to do by hand, mod lists and profiles.
 
-Run: python workshop_grabber.py   (needs: pip install pywebview)
+Run: python mod_manager.py   (needs: pip install pywebview)
 """
 import concurrent.futures
 import contextlib
@@ -72,13 +72,13 @@ LIBRARY_FILE = DATA_DIR / 'library.json'
 TODO_FILE = DATA_DIR / 'todo.json'
 PROFILES = DATA_DIR / 'profiles'  # Thunderstore games' profiles: see ts_profile
 STEAMCMD_LOG = DATA_DIR / 'steamcmd.log'
-LOG_FILE = DATA_DIR / 'workshop_grabber.log'
+LOG_FILE = DATA_DIR / 'mod_manager.log'
 LOG_SIZE = 2 << 20  # each log is cut to about this size
-HOME_HOST = 'workshopgrabber.example'  # WebView2 serves APP_DIR/home at this address (.example: never a real site)
+HOME_HOST = 'universalmodmanager.example'  # WebView2 serves APP_DIR/home at this address (.example: never a real site)
 HOME = f'https://{HOME_HOST}/home.html'  # the start page: on this PC, so it opens offline too
 RECENT = 10  # mods the home page lists as installed lately
 PROBLEMS = ('missing', 'changed', 'replaced', 'step', 'failed', 'gone')  # row states the Library's Problems filter shows
-TITLE = 'Workshop Grabber'
+TITLE = 'Universal Mod Manager'
 DETAILS_API = 'https://api.steampowered.com/IPublishedFileService/GetDetails/v1/'
 KEYLESS_API = 'https://api.steampowered.com/ISteamRemoteStorage/'
 ITEM_PAGE = 'https://steamcommunity.com/sharedfiles/filedetails/?id='
@@ -726,7 +726,7 @@ def migrate():
             STATUS['notice'] = ''
     except Exception:
         logging.exception('moving mods into staging failed')
-        STATUS['notice'] = 'Moving mods into staging failed (details in workshop_grabber.log): the next start tries again.'
+        STATUS['notice'] = 'Moving mods into staging failed (details in mod_manager.log): the next start tries again.'
     finally:
         MIGRATED.set()
         changed()
@@ -1951,8 +1951,9 @@ def read_list(path):
     if path.stat().st_size > 1 << 20:
         raise ValueError('it is over 1 MB')
     data = json.loads(path.read_text('utf-8'))
-    if not isinstance(data, dict) or data.get('app') != TITLE or data.get('version') != 1:
-        raise ValueError('Workshop Grabber did not save it')
+    # 'Workshop Grabber': the app's name before 3.2, in mod lists saved then
+    if not isinstance(data, dict) or data.get('app') not in (TITLE, 'Workshop Grabber') or data.get('version') != 1:
+        raise ValueError(f'{TITLE} did not save it')
     game, ids, mods = data.get('game'), data.get('workshop') or [], data.get('mods') or []
     if not isinstance(game, str) or not GAME.fullmatch(game):
         raise ValueError('it names no game')
@@ -2948,7 +2949,7 @@ def debug_info():
 def already_running():
     """True if the app is open already (two copies would run SteamCMD on one folder): then show that one."""
     kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
-    kernel32.CreateMutexW(None, False, 'WorkshopGrabber')  # held until this process exits
+    kernel32.CreateMutexW(None, False, 'UniversalModManager')  # held until this process exits
     if ctypes.get_last_error() != 183:  # ERROR_ALREADY_EXISTS
         return False
     user32 = ctypes.windll.user32
@@ -2986,7 +2987,7 @@ def register_links(on):
                 before[scheme] = {'name': values.get(''), 'protocol': 'URL Protocol' in values,
                                   'command': had} if values or had else None
                 save_settings()  # kept before anything changes
-            games.reg_set(key, '', f'URL:{scheme} (Workshop Grabber)')
+            games.reg_set(key, '', f'URL:{scheme} (Universal Mod Manager)')
             games.reg_set(key, 'URL Protocol', '')
             games.reg_set(command, '', link_command())
         elif scheme in before:
@@ -3086,7 +3087,7 @@ def main():
     hand_over(sys.argv[1:])  # a mod-manager link from the browser: for the open app, or for this one
     if already_running():
         return
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('WorkshopGrabber')  # own taskbar button, not Python's
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('UniversalModManager')  # own taskbar button, not Python's
     for cache in (mod_installer.DOWNLOADS, DD_DOWNLOADS):  # a past run's downloads are not needed
         shutil.rmtree(cache, ignore_errors=True)
     trim_log(STEAMCMD_LOG)

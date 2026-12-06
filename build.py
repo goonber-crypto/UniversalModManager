@@ -1,6 +1,6 @@
-"""Builds the app for people without Python: dist\\WorkshopGrabber\\WorkshopGrabber.exe with its _internal\\ folder,
-zipped as dist\\WorkshopGrabber-<version>.zip, and the zip's SHA-256 sum in dist\\SHA256SUMS.txt (for the download
-page). The built app keeps its data next to the exe (DATA_DIR in mod_installer.py). python workshop_grabber.py keeps
+"""Builds the app for people without Python: dist\\UniversalModManager\\UniversalModManager.exe with its _internal\\ folder,
+zipped as dist\\UniversalModManager-<version>.zip, and the zip's SHA-256 sum in dist\\SHA256SUMS.txt (for the download
+page). The built app keeps its data next to the exe (DATA_DIR in mod_installer.py). python mod_manager.py keeps
 working without a build. Needs PyInstaller: pip install pyinstaller. Run: python build.py"""
 import hashlib
 import importlib.metadata
@@ -14,7 +14,7 @@ from pathlib import Path
 from mod_sources import APP_VERSION
 
 HERE = Path(__file__).resolve().parent
-NAME = 'WorkshopGrabber'
+NAME = 'UniversalModManager'
 DIST, WORK = HERE / 'dist', HERE / 'build'
 # read by the app from APP_DIR (the _internal folder): file or folder, where it goes there
 SHIPPED = (('inject.js', '.'), ('game_rules.json', '.'), ('icon.ico', '.'), ('home', 'home'))
@@ -27,9 +27,9 @@ VERSION_INFO = '''VSVersionInfo(
   ffi=FixedFileInfo(filevers={v}, prodvers={v}, mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0,
                     date=(0, 0)),
   kids=[StringFileInfo([StringTable('040904B0', [
-          StringStruct('FileDescription', 'Workshop Grabber'), StringStruct('FileVersion', '{s}'),
+          StringStruct('FileDescription', 'Universal Mod Manager'), StringStruct('FileVersion', '{s}'),
           StringStruct('InternalName', '{n}'), StringStruct('OriginalFilename', '{n}.exe'),
-          StringStruct('ProductName', 'Workshop Grabber'), StringStruct('ProductVersion', '{s}')])]),
+          StringStruct('ProductName', 'Universal Mod Manager'), StringStruct('ProductVersion', '{s}')])]),
         VarFileInfo([VarStruct('Translation', [1033, 1200])])])
 '''
 
@@ -68,7 +68,7 @@ def main():
             args += ['--add-data', f'{HERE / f}{os.pathsep}{to}']
     if (HERE / 'icon.ico').exists():
         args += ['--icon', str(HERE / 'icon.ico')]
-    subprocess.run(args + [str(HERE / 'workshop_grabber.py')], check=True, cwd=HERE)
+    subprocess.run(args + [str(HERE / 'mod_manager.py')], check=True, cwd=HERE)
     app = DIST / NAME
     for f in BESIDE:
         if (HERE / f).exists():

@@ -17,18 +17,18 @@ import updater
 
 
 def release_zip(number):
-    """A release zip as build.py makes it: one WorkshopGrabber\\ folder with the exe and _internal\\."""
+    """A release zip as build.py makes it: one UniversalModManager\\ folder with the exe and _internal\\."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w') as z:
-        z.writestr('WorkshopGrabber/WorkshopGrabber.exe', f'exe {number}')
-        z.writestr('WorkshopGrabber/_internal/base_library.zip', f'lib {number}')
-        z.writestr('WorkshopGrabber/README.txt', 'read me')
+        z.writestr('UniversalModManager/UniversalModManager.exe', f'exe {number}')
+        z.writestr('UniversalModManager/_internal/base_library.zip', f'lib {number}')
+        z.writestr('UniversalModManager/README.txt', 'read me')
     return buf.getvalue()
 
 
 def fake_github(t, number, data, sums_of=None):
     """Patches for a GitHub whose latest release is number, with data as its zip."""
-    zip_name = f'WorkshopGrabber-{number}.zip'
+    zip_name = f'UniversalModManager-{number}.zip'
     digest = hashlib.sha256(sums_of if sums_of is not None else data).hexdigest()
     release = {'tag_name': f'v{number}', 'assets': [
         {'name': zip_name, 'browser_download_url': 'https://github.com/x/zip'},
@@ -44,7 +44,7 @@ def fake_github(t, number, data, sums_of=None):
     update = Path(t) / 'update'
     return (mock.patch.object(sys, 'frozen', True, create=True), mock.patch.object(mod_sources, 'http', http),
             mock.patch.object(mod_installer, 'fetch', fetch), mock.patch.object(mod_sources, 'APP_VERSION', '3.0'),
-            mock.patch.multiple(updater, UPDATE=update, NEW=update / 'WorkshopGrabber', READY=update / 'ready'))
+            mock.patch.multiple(updater, UPDATE=update, NEW=update / 'UniversalModManager', READY=update / 'ready'))
 
 
 def patched(patches):
@@ -66,7 +66,7 @@ def test_a_newer_release_is_downloaded_checked_and_left_ready():
     with tempfile.TemporaryDirectory() as t, patched(fake_github(t, '3.1', release_zip('3.1'))):
         assert updater.check() == '3.1'
         assert updater.staged() == '3.1' and (Path(t) / 'update/ready').read_text() == '3.1'
-        assert (Path(t) / 'update/WorkshopGrabber/WorkshopGrabber.exe').read_text() == 'exe 3.1'
+        assert (Path(t) / 'update/UniversalModManager/UniversalModManager.exe').read_text() == 'exe 3.1'
         assert not list((Path(t) / 'update').glob('*.zip'))  # unpacked, then deleted
         assert '3.1' in mod_sources.STATUS['notice']
         assert updater.check() == '3.1'  # a start that finds it waiting keeps it
@@ -75,7 +75,7 @@ def test_a_newer_release_is_downloaded_checked_and_left_ready():
 def test_a_zip_that_does_not_match_its_sum_is_refused():
     with tempfile.TemporaryDirectory() as t, patched(fake_github(t, '3.1', release_zip('3.1'), sums_of=b'other')):
         assert updater.check() is None and updater.staged() is None
-        assert not (Path(t) / 'update/WorkshopGrabber').exists()
+        assert not (Path(t) / 'update/UniversalModManager').exists()
 
 
 def test_the_same_or_an_older_release_changes_nothing_and_old_files_go():
@@ -91,10 +91,10 @@ def test_running_from_the_source_never_updates():
 
 
 def app_folder(t):
-    app, new = Path(t) / 'app', Path(t) / 'app/update/WorkshopGrabber'
+    app, new = Path(t) / 'app', Path(t) / 'app/update/UniversalModManager'
     for folder, number in ((app, '3.0'), (new, '3.1')):
         (folder / '_internal').mkdir(parents=True)
-        (folder / 'WorkshopGrabber.exe').write_text(f'exe {number}')
+        (folder / 'UniversalModManager.exe').write_text(f'exe {number}')
         (folder / '_internal' / f'lib{number}.pyd').write_text(number)
     (app / 'settings.json').write_text('{"api_key": "mine"}')
     (app / 'webdata').mkdir()
@@ -105,10 +105,10 @@ def test_the_swap_puts_the_new_files_in_and_leaves_the_data():
     with tempfile.TemporaryDirectory() as t:
         app, new = app_folder(t)
         assert updater.swap(app, new)
-        assert (app / 'WorkshopGrabber.exe').read_text() == 'exe 3.1'
+        assert (app / 'UniversalModManager.exe').read_text() == 'exe 3.1'
         assert sorted(p.name for p in (app / '_internal').iterdir()) == ['lib3.1.pyd']  # the old version's are gone
         assert (app / 'settings.json').read_text() == '{"api_key": "mine"}' and (app / 'webdata').is_dir()
-        assert (app / 'update/old/WorkshopGrabber.exe').read_text() == 'exe 3.0'
+        assert (app / 'update/old/UniversalModManager.exe').read_text() == 'exe 3.0'
 
 
 def test_a_swap_that_fails_puts_the_old_version_back():
@@ -116,7 +116,7 @@ def test_a_swap_that_fails_puts_the_old_version_back():
         app, new = app_folder(t)
         with mock.patch.object(shutil, 'copytree', side_effect=OSError('disk full')):
             assert not updater.swap(app, new)
-        assert (app / 'WorkshopGrabber.exe').read_text() == 'exe 3.0'
+        assert (app / 'UniversalModManager.exe').read_text() == 'exe 3.0'
         assert sorted(p.name for p in (app / '_internal').iterdir()) == ['lib3.0.pyd']
         assert (app / 'settings.json').exists()
 
@@ -129,7 +129,7 @@ def test_apply_starts_the_new_exe_only_when_one_is_ready():
         updater.check()
         updater.apply()
         args = popen.call_args[0][0]
-        assert args[0] == str(Path(t) / 'update/WorkshopGrabber/WorkshopGrabber.exe') and args[1] == '--finish-update'
+        assert args[0] == str(Path(t) / 'update/UniversalModManager/UniversalModManager.exe') and args[1] == '--finish-update'
 
 
 if __name__ == '__main__':

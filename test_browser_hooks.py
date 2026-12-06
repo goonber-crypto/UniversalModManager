@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 from unittest import mock
 
 import mod_installer as mi
-import workshop_grabber as wg
+import mod_manager as wg
 from webview.platforms import edgechromium as ec
 
 TS_PAGE = 'https://thunderstore.io/c/lethal-company/p/notnotnotswipez/MoreCompany/'

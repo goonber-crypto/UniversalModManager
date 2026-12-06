@@ -1,6 +1,6 @@
 """Mod sites: what a click or a download on a mod site points at, and the files to install for it, required
 mods first. Each site is read through its own API: Thunderstore, Modrinth, CurseForge, Nexus Mods, mod.io
-and GameBanana. (Steam Workshop goes through SteamCMD, in workshop_grabber.py.)
+and GameBanana. (Steam Workshop goes through SteamCMD, in mod_manager.py.)
 
 A plan, what resolve() returns:
   {'game': folder key ('thunderstore:lethal-company', 'minecraft'...), 'game_name', 'title',
@@ -31,9 +31,9 @@ def ssl_context():
         return ssl.create_default_context()
 
 
-APP_VERSION = '3.1'  # the app's version, for the whole app: User-Agent, Nexus Mods' headers, the build's exe
+APP_VERSION = '3.2'  # the app's version, for the whole app: User-Agent, Nexus Mods' headers, the build's exe
 CONTACT = ''  # a GitHub page or an email address: Modrinth asks apps to name one in their User-Agent
-USER_AGENT = f'WorkshopGrabber/{APP_VERSION}' + (f' ({CONTACT})' if CONTACT else '')
+USER_AGENT = f'UniversalModManager/{APP_VERSION}' + (f' ({CONTACT})' if CONTACT else '')
 STATUS = {'notice': ''}  # shown in the panel
 
 
@@ -81,7 +81,7 @@ def http(url, headers=None, data=None, tries=6):
     host = urllib.parse.urlparse(url).hostname
     sent = {'User-Agent': USER_AGENT, **(headers or {})}
     if on_host(url, ['nexusmods.com']):  # Nexus Mods asks apps to name themselves
-        sent.update({'Application-Name': 'Workshop Grabber', 'Application-Version': APP_VERSION})
+        sent.update({'Application-Name': 'Universal Mod Manager', 'Application-Version': APP_VERSION})
     for attempt in range(tries):
         try:
             req = urllib.request.Request(url, data, sent)

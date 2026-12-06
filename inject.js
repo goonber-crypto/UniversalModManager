@@ -1,4 +1,4 @@
-// Injected by workshop_grabber.py into every page of its window, as the page starts loading.
+// Injected by mod_manager.py into every page of its window, as the page starts loading.
 // On the Steam Workshop it takes over the "Subscribe" buttons, labelled "Download" (the click goes to the app's
 // download queue instead of Steam), and marks links to items already downloaded with ✓ (○ when turned off). The other
 // mod sites need nothing here: the app catches their download and mod manager buttons itself. The panel shows the
@@ -15,7 +15,7 @@
   const TOKEN = '__WSG_TOKEN__';
 
   const onSteam = /(^|\.)steamcommunity\.com$/.test(location.hostname);
-  const HOME = 'https://workshopgrabber.example/home.html';  // the app's start page, on this PC (HOME in the app)
+  const HOME = 'https://universalmodmanager.example/home.html';  // the app's start page, on this PC (HOME in the app)
   const onHome = location.origin + location.pathname === HOME;
   // Steam's buttons: SubscribeItem('id','app'), SubscribeCollection('id','app'), SubscribeCollectionItem('id','app')
   const RX = /(?:SubscribeItem|SubscribeCollectionItem|SubscribeCollection)\(\s*'(\d+)'\s*,\s*'(\d+)'/;
@@ -507,12 +507,12 @@
       @keyframes wsg-spin{to{transform:rotate(360deg)}}
       @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
     </style>
-    <button class="pill" data-go="open" title="Open Workshop Grabber"><span class="logo" aria-hidden="true">${svg('down')}
-      </span><span class="sr">Workshop Grabber: starting</span><span class="dot busy" aria-hidden="true"></span></button>
-    <div class="p" role="region" aria-label="Workshop Grabber" hidden>
+    <button class="pill" data-go="open" title="Open Universal Mod Manager"><span class="logo" aria-hidden="true">${svg('down')}
+      </span><span class="sr">Universal Mod Manager: starting</span><span class="dot busy" aria-hidden="true"></span></button>
+    <div class="p" role="region" aria-label="Universal Mod Manager" hidden>
       <div class="bar">
         <div class="brand"><span class="logo" aria-hidden="true">${svg('down')}</span>
-          <span class="bt"><b>Workshop Grabber</b><small></small></span></div>
+          <span class="bt"><b>Universal Mod Manager</b><small></small></span></div>
         <button class="pri lb" data-go="lib" aria-haspopup="dialog">Library<span class="n"></span></button>
         <button class="ico" data-go="pin" aria-pressed="false" title="Keep the panel open on every page"
                 aria-label="Keep the panel open on every page">${svg('pin')}</button>
@@ -770,7 +770,7 @@
     put('.tool', `<span class="dot ${tone}" aria-hidden="true"></span>` +
       `<span>${esc([s.tool, s.notice].filter(Boolean).join(' · '))}</span>`);
     put('.bar .n', s.count ? `<span class="sr">, </span>${s.count}<span class="sr"> mods</span>` : '');
-    put('.pill', `<span class="logo" aria-hidden="true">${svg('down')}</span><span class="sr">Workshop Grabber</span>` +
+    put('.pill', `<span class="logo" aria-hidden="true">${svg('down')}</span><span class="sr">Universal Mod Manager</span>` +
       (s.count ? `<span class="n">${s.count}<span class="sr"> mods</span></span>` : '') +
       `<span class="dot ${tone}" title="${esc(s.tool)}" aria-hidden="true"></span><span class="sr">${esc(s.tool)}</span>`);
     $('[data-go="pin"]').setAttribute('aria-pressed', !!s.pin);
@@ -1727,7 +1727,7 @@
         else renderProgress();
       }
     } catch (err) {
-      console.error('Workshop Grabber:', err);
+      console.error('Universal Mod Manager:', err);
     }
     clearTimeout(tick.timer);  // one timer, also when pywebviewready started this tick
     tick.timer = setTimeout(tick, 1000);

@@ -1,4 +1,4 @@
-"""Offline self-checks for workshop_grabber (no network, no SteamCMD). Run: python test_workshop_grabber.py"""
+"""Offline self-checks for mod_manager (no network, no SteamCMD). Run: python test_mod_manager.py"""
 import atexit
 import contextlib
 import json
@@ -19,7 +19,7 @@ os.environ.update(LOCALAPPDATA=str(SANDBOX / 'Local'), USERPROFILE=str(SANDBOX /
 
 import games
 import mod_installer as mi
-import workshop_grabber as wg
+import mod_manager as wg
 
 games.documents = lambda: str(SANDBOX / 'Documents')
 atexit.register(shutil.rmtree, SANDBOX, True)
@@ -361,7 +361,7 @@ def test_logs_are_cut_and_debug_info_hides_keys():
         lines = log.read_bytes().splitlines()
         assert len(log.read_bytes()) <= 100 and lines[0].startswith(b'line ') and lines[-1] == b'line 999'
         wg.trim_log(Path(t) / 'none.log')  # no log yet: nothing to do
-        app_log = Path(t) / 'workshop_grabber.log'
+        app_log = Path(t) / 'mod_manager.log'
         app_log.write_text('GET https://api.steampowered.com/?key=0123456789ABCDEF0123456789ABCDEF\n'
                            'Logged in as GabeN\nnexus key aaaaaaaaaaaaaaaaaaaa\n' + str(Path.home()) + '\\Games\n')
         settings = {'folders': {'294100': t}, 'api_key': '0123456789abcdef0123456789abcdef', 'user': 'gaben',
@@ -700,7 +700,7 @@ def test_mod_lists_round_trip_and_bad_files_are_refused():
                 window.create_file_dialog.return_value = str(t / name)  # Save gives a path
                 assert api.lib_export(wg.TOKEN, key)['count'] == 2
             data = json.loads((t / 'skyrim.json').read_text('utf-8'))
-            assert data['app'] == 'Workshop Grabber' and {m['source'] for m in data['mods']} == {'Nexus Mods'}
+            assert data['app'] == 'Universal Mod Manager' and {m['source'] for m in data['mods']} == {'Nexus Mods'}
 
             def pick(name):
                 window.create_file_dialog.return_value = (str(t / name),)  # Open gives a tuple
@@ -713,6 +713,7 @@ def test_mod_lists_round_trip_and_bad_files_are_refused():
             with mock.patch.object(wg, 'queue_items') as queue:
                 assert api.lib_import_go(wg.TOKEN) == {'ok': True, 'steps': 0}
             queue.assert_called_once_with('294100', ['222'], title='Mod list: 1 item')
+            # saved by the app before its rename: still read
             listing = {'app': 'Workshop Grabber', 'version': 1, 'game': SKYRIM, 'workshop': [], 'mods': [
                 {'key': SKYRIM + ':266', 'title': 'SkyUI', 'version': '5.1', 'ref': {'file': '999'}},
                 {'key': SKYRIM + ':3863', 'title': 'SKSE', 'version': '2', 'ref': {'file': '1; del', 'url': 'x'}}]}
@@ -868,7 +869,7 @@ def test_browser_links_go_to_the_app_and_back_to_the_program_that_had_them():
                 mock.patch.object(wg, 'INCOMING', t / 'incoming'):
             assert api.lib_option(wg.TOKEN, 'links', True) == {'ok': True} and api.lib_library(wg.TOKEN)['links']
             assert reg[command][''] == wg.link_command() and '%1' in wg.link_command()
-            assert reg[r'Software\Classes\ror2mm'] == {'': 'URL:ror2mm (Workshop Grabber)', 'URL Protocol': ''}
+            assert reg[r'Software\Classes\ror2mm'] == {'': 'URL:ror2mm (Universal Mod Manager)', 'URL Protocol': ''}
             api.lib_option(wg.TOKEN, 'links', True)  # again, as at each start: Vortex's stays the one kept
             assert wg.SETTINGS['links_before']['nxm']['command'] == r'"C:\Vortex\Vortex.exe" -d "%1"'
             assert api.lib_option(wg.TOKEN, 'links', False) == {'ok': True}
@@ -958,7 +959,7 @@ def test_home_page_is_a_site_of_the_app_and_links_every_mod_site():
     assert f"const HOME = '{wg.HOME}'" in (wg.APP_DIR / 'inject.js').read_text('utf-8')
     with mock.patch.object(wg, 'WINDOW', mock.Mock(get_current_url=lambda: wg.HOME)):
         assert wg.on_site() == 'home' and not wg.on_steam()  # the panel's keys, folders and pasted links work there
-    with mock.patch.object(wg, 'WINDOW', mock.Mock(get_current_url=lambda: 'https://workshopgrabber.example.com/')):
+    with mock.patch.object(wg, 'WINDOW', mock.Mock(get_current_url=lambda: 'https://universalmodmanager.example.com/')):
         assert not wg.on_site()
 
 

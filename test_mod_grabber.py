@@ -26,7 +26,7 @@ import games
 import mod_installer as mi
 import mod_sources as ms
 import packs
-import workshop_grabber as wg
+import mod_manager as wg
 
 games.documents = lambda: str(SANDBOX / 'Documents')
 atexit.register(shutil.rmtree, SANDBOX, True)
@@ -1162,7 +1162,7 @@ def test_requests_name_the_app_and_nexus_gets_its_headers():
         ms.http('https://api.modrinth.com/v2/project/x')
     nexus, modrinth = seen
     assert nexus['User-agent'] == modrinth['User-agent'] == ms.USER_AGENT and ms.APP_VERSION in ms.USER_AGENT
-    assert nexus['Application-name'] == 'Workshop Grabber' and nexus['Application-version'] == ms.APP_VERSION
+    assert nexus['Application-name'] == 'Universal Mod Manager' and nexus['Application-version'] == ms.APP_VERSION
     assert not any(k.startswith('Application') for k in modrinth)
 
 
@@ -1278,14 +1278,14 @@ def test_modpacks_go_to_the_launcher_or_become_a_step():
 
 
 def test_the_build_reads_its_files_inside_and_keeps_data_next_to_the_exe():
-    exe = Path('C:/Apps/WorkshopGrabber/WorkshopGrabber.exe')  # build.py's one-folder build, as PyInstaller starts it
+    exe = Path('C:/Apps/UniversalModManager/UniversalModManager.exe')  # build.py's one-folder build, as PyInstaller starts it
     with mock.patch.object(sys, 'frozen', True, create=True), \
             mock.patch.object(sys, '_MEIPASS', str(exe.parent / '_internal'), create=True), \
             mock.patch.object(sys, 'executable', str(exe)):
         built = runpy.run_path(mi.__file__)  # the module as the exe loads it; the imported one stays as it is
     assert built['RULES_FILE'] == exe.parent / '_internal/game_rules.json'
     assert (built['INSTALLED_FILE'], built['BACKUPS']) == (exe.parent / 'installed.json', exe.parent / 'backups')
-    here = Path(mi.__file__).resolve().parent  # python workshop_grabber.py: both next to the scripts
+    here = Path(mi.__file__).resolve().parent  # python mod_manager.py: both next to the scripts
     assert mi.APP_DIR == mi.DATA_DIR == here and wg.APP_DIR == here and wg.SETTINGS_FILE == here / 'settings.json'
 
 
